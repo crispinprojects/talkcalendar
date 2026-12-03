@@ -20,8 +20,7 @@
 #include "configdialog.h"
 #include "ui_configdialog.h"
 
-ConfigDialog::ConfigDialog(bool talk, bool startup, bool upcoming, int days, int tempo, int fontSize, bool weekNumbers,
-                          QColor eventCol, QColor priorityCol, bool bluetooth, QWidget *parent)
+ConfigDialog::ConfigDialog(bool talk, bool startup, bool upcoming, int days, int tempo, int fontSize, bool weekNumbers, QColor eventCol, QColor priorityCol, QWidget *parent)
     : QDialog(parent), ui(new Ui::ConfigDialog)
 {
     ui->setupUi(this);
@@ -36,9 +35,9 @@ ConfigDialog::ConfigDialog(bool talk, bool startup, bool upcoming, int days, int
     ui->checkUpcoming->setChecked(upcoming);
     ui->spinUpcomingDays->setValue(days);
     ui->spinTempo->setValue(tempo);
-    ui->spinFontSize->setValue(fontSize);
-    ui->checkBluetooth->setChecked(bluetooth);
+    ui->spinFontSize->setValue(fontSize);   
     ui->checkWeekNumbers->setChecked(weekNumbers);
+
 
     // Set the initial button colors so user sees the current choice
     ui->btnEventColor->setStyleSheet(QString("background-color: %1").arg(m_currentEventColor.name()));
@@ -57,9 +56,6 @@ bool ConfigDialog::talkEnabled() const {
 
 bool ConfigDialog::weekNumbersEnabled() const {
     return ui->checkWeekNumbers->isChecked();
-}
-bool ConfigDialog::bluetoothEnabled() const {
-    return ui->checkBluetooth->isChecked();
 }
 
 bool ConfigDialog::startupEnabled() const
@@ -106,7 +102,6 @@ void ConfigDialog::on_btnPriorityColor_clicked()
     }
 }
 
-
 void ConfigDialog::on_btnReset_clicked()
 {
     // Define original defaults
@@ -121,10 +116,12 @@ void ConfigDialog::on_btnReset_clicked()
     ui->checkTalk->setChecked(true);
     ui->checkTalkStartup->setChecked(true);   
     ui->checkUpcoming->setChecked(true);
-    ui->checkBluetooth->setChecked(false);
     ui->checkWeekNumbers->setChecked(false);
     ui->spinUpcomingDays->setValue(3);
     ui->spinTempo->setValue(17);
     ui->spinFontSize->setValue(14);
 }
+
+
+
 

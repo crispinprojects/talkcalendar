@@ -26,7 +26,7 @@ chmod +x talkcalendar
 ```
 The x86 binary has been tested with Debian Trixie KDE. 
 
-
+Audio is played through Pipewire which automatically switches outputs when you plug or unplug USB speakers or Bluetooth headphones. Make sure Pipewire is installed on your system. See Audio Trouble section below.
 
 ## Desktop File
 
@@ -54,7 +54,6 @@ Terminal=false
 Type=Application
 X-KDE-SubstituteUID=false
 ```
-
 Copy your modified  "talkcalendar.desktop" file to ***~/.local/share/applications/***. To do this you can use your graphical file manager or the terminal command below.
 
 ```
@@ -123,25 +122,29 @@ You should backup your events by using the File->Export iCal menu item. If you t
 
 The only recurring event type that is currently supported by Talk Calendar is yearly. This is required for events such as birthdays and anniversaries. The parser uses icalendar [RRULE](https://icalendar.org/iCalendar-RFC-5545/3-8-5-3-recurrence-rule.html) to determine if an event is yearly (e.g. birthday).
 
-## Bluetooth Speakers
+## Audio Trouble Shooting (Pipewire)
 
-To use Bluetooth speakers with Debian and Raspberry Pi OS you need to install the “bluez-alsa-utils” package as shown below.
-
-```
-sudo apt install bluez-alsa-utils
-```
-To check if it is already installed use.
+Audio output is routed through PipeWire. Debian 13 uses PipeWire by default on desktop environments. If PipeWire is running, it takes exclusive control of the hardware, blocking direct aplay commands unless routed through it. Ensure the PipeWire ALSA plugin is installed using the commands below.
 
 ```
-dpkg -l | grep bluez-alsa-utils > /dev/null 2>&1 && echo "Installed" || echo "Not installed"
-
+sudo apt update && sudo apt install pipewire-alsa
 ```
-You can also check if the "bluez-alsa-utils" package is installed using using the Help->Information menu item.
 
-There is an option to enable Bluetooth speakers in the preferences window if these are paired to your system.
+Try playing an audio file through the PipeWire/Pulse virtual device as shown below.
+```
+aplay -D pipewire test.wav
+```
+If this works then audio is setup correctly on your system.
 
-Bluetooth functionality is experimental but I have tested it with my Raspberry Pi 5 with a set of Bluetooth speakers paired to it and this works.
+PipeWire is a modern Linux sound server that sits between your applications and your hardware drivers (ALSA). It acts as a smart traffic controller that:
+• Mixes audio from multiple apps simultaneously (e.g., a browser video + terminal commands).
+• Automatically switches outputs when you plug or unplug USB speakers or Bluetooth headphones.
+• Lets you control individual app volumes.
 
+If you want to confirm an app is actively using PipeWire, run the command below while speaking. (for example, espeak "Testing PipeWire audio routing" & wpctl status):
+```
+wpctl status
+```
 
 ## Updating
 
@@ -229,6 +232,3 @@ Active and under development.
 * [Debian](https://www.debian.org/)
 
 * [Qt](https://doc.qt.io/)
-
-* [Bluetooth Audio ALSA Backend](https://github.com/Arkq/bluez-alsa) 
-

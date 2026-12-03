@@ -95,9 +95,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_tempo = settings.value("tempo", 17).toInt();
     m_font_size = settings.value("font_size", 14).toInt();
 
-    m_bluetooth = settings.value("bluetooth", false).toBool();
-    m_engine->setBluetoothEnabled(m_bluetooth);
-
     m_window_x=settings.value("window_x",0).toInt();
     m_window_y=settings.value("window_y",0).toInt();
     m_window_width=settings.value("window_width",640).toInt();
@@ -709,7 +706,7 @@ void MainWindow::on_actionPreferences_triggered()
 {
     // pass existing member variables (m_eventColor, m_priorityColor) to the dialog
     ConfigDialog dialog(m_talk, m_talk_startup, m_upcoming, m_upcoming_days, m_tempo, m_font_size, m_week_numbers,
-                        m_eventColor, m_priorityColor, m_bluetooth, this);
+                        m_eventColor, m_priorityColor, this);
 
     if (dialog.exec() == QDialog::Accepted) {
         m_talk = dialog.talkEnabled();
@@ -717,8 +714,7 @@ void MainWindow::on_actionPreferences_triggered()
         m_upcoming = dialog.upcomingEnabled();
         m_upcoming_days = dialog.upcomingDays();
         m_font_size=dialog.fontSize();
-        m_tempo = dialog.tempo();
-        m_bluetooth = dialog.bluetoothEnabled();
+        m_tempo = dialog.tempo();       
         m_week_numbers=dialog.weekNumbersEnabled();
         //m_tempo = static_cast<float>(tempo) / 10.0f;
 
@@ -735,11 +731,6 @@ void MainWindow::on_actionPreferences_triggered()
         settings.setValue("font_size", m_font_size);
         settings.setValue("tempo",m_tempo);
         settings.setValue("week_numbers",m_week_numbers);
-
-         // Bluetooth speakers
-        //qDebug() << "m_bluetooth = "<<m_bluetooth;
-        settings.setValue("bluetooth",m_bluetooth);
-        m_engine->setBluetoothEnabled(m_bluetooth);
 
         m_eventColor = dialog.eventColor();
         m_priorityColor = dialog.priorityColor();
@@ -971,6 +962,20 @@ void MainWindow::on_actionAbout_triggered()
 }
 
 /**
+ * @brief Checks if pipewire package is installed
+ * @return true if installed, false otherwise
+ */
+bool MainWindow::isPipewireInstalled()
+{
+    QProcess process;
+    process.start("dpkg", {"-l"});
+    process.waitForFinished();
+
+    QString output = process.readAllStandardOutput();
+    return output.contains("pipewire-alsa");
+}
+
+/**
  * @brief Slot invoked when the Information action is triggered.
  */
 void MainWindow::on_actionInformation_triggered() {
@@ -987,10 +992,10 @@ void MainWindow::on_actionInformation_triggered() {
 
     msg.append(QString("Talk Calendar Font Size: %1<br>").arg(m_font_size));
 
-    msg.append("Bluetooth: ");
-    msg.append(Synthesizer::isBlueZAlsaInstalled()
-                   ? "bluez-alsa-utils is installed"
-                   : "bluez-alsa-utils is NOT installed");
+    msg.append("Pipewire: ");
+    msg.append(isPipewireInstalled()
+                   ? "Pipewire is installed"
+                   : "Pipewire is NOT installed");
     msg.append("<br>");
 
     msg.append("<b>Shortcuts</b><br>");

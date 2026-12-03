@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>302</width>
-    <height>374</height>
+    <height>410</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -161,13 +161,6 @@
       <widget class="QCheckBox" name="checkWeekNumbers">
        <property name="text">
         <string>Calendar Week Numbers</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QCheckBox" name="checkBluetooth">
-       <property name="text">
-        <string>Bluetooth Speakers</string>
        </property>
       </widget>
      </item>

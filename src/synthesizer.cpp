@@ -142,16 +142,16 @@ void Synthesizer::saveAndPlay(const QVector<int16_t> &buffer) {
         file.write(reinterpret_cast<const char*>(buffer.data()), buffer.size() * sizeof(int16_t));
         file.close();
 
+
         // Start new playback
         m_audioProcess = new QProcess(this);
 
-        if (bluetoothEnabled) {
-            // Bluetooth speakers
-            m_audioProcess->start("aplay", {"-D", "bluealsa", path});
-        } else {
-            // No bluetooth
-            m_audioProcess->start("aplay", {path});
-        }
+        //QProcess::start(program, arguments)
+        //Pass aplay as the program and each command-line argument separately.
+        //If Bluetooth audio is routed through PipeWire then {"-D", "pipewire", path} should also work
+
+        m_audioProcess->start("aplay", {"-D", "pipewire", path});
+
     }
 }
 
@@ -183,27 +183,4 @@ void Synthesizer::writeWavHeader(QFile *file, int dataSize) {
     file->write(reinterpret_cast<char*>(&dataSize), 4);
 }
 
-// Setter and getter methods
-void Synthesizer::setBluetoothEnabled(bool enabled) {
-    if (bluetoothEnabled != enabled) {
-        bluetoothEnabled = enabled;
-        emit bluetoothStatusChanged(enabled);
-    }
-}
 
-bool Synthesizer::getBluetoothEnabled() const {
-    return bluetoothEnabled;
-}
-
-/**
- * @brief Checks if bluez-alsa-utils package is installed
- * @return true if installed, false otherwise
- */
-bool Synthesizer::isBlueZAlsaInstalled() {
-    QProcess process;
-    process.start("dpkg", {"-l"});
-    process.waitForFinished();
-
-    QString output = process.readAllStandardOutput();
-    return output.contains("bluez-alsa-utils");
-}

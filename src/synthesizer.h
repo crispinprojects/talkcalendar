@@ -43,23 +43,14 @@ public:
 
     void speak(const QString &text, Dictionary *dict, float tempo);
 
-    // Bluetooth speaker flag
-    void setBluetoothEnabled(bool enabled);
-    bool getBluetoothEnabled() const;
-
-    // Check if bluez-alsa-utils is installed
-    static bool isBlueZAlsaInstalled();
     // File handling and playback
     void saveAndPlay(const QVector<int16_t> &buffer);
 
-signals:
-    void bluetoothStatusChanged(bool enabled);
 
 private:
     // Internal helper for WAV files
     void writeWavHeader(QFile *file, int dataSize);
-    QProcess* m_audioProcess = nullptr;
-    bool  bluetoothEnabled = false;  // Default to false
+    QProcess* m_audioProcess = nullptr;    
 };
 
 #endif // SYNTHESIZER_H

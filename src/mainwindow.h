@@ -43,7 +43,7 @@
 #include "calendarevent.h"
 #include "synthesizer.h"
 
-#define PROJECT_VERSION "0.9.2"
+#define PROJECT_VERSION "0.9.3"
 
 
 struct ParsedDate {
@@ -135,7 +135,8 @@ private:
     QColor m_eventColor;
     QColor m_priorityColor;
 
-    bool m_bluetooth;
+    bool isPipewireInstalled();
+
 
 };
 #endif // MAINWINDOW_H
