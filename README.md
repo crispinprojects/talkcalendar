@@ -36,7 +36,7 @@ A desktop file has a .desktop extension and provides metadata about an applicati
 
 ```
 [Desktop Entry]
-Version=0.9.0
+Version=0.9.4
 Categories=Office;
 Comment[en_GB]=Talking calendar
 Comment=Talking calendar
@@ -122,28 +122,14 @@ You should backup your events by using the File->Export iCal menu item. If you t
 
 The only recurring event type that is currently supported by Talk Calendar is yearly. This is required for events such as birthdays and anniversaries. The parser uses icalendar [RRULE](https://icalendar.org/iCalendar-RFC-5545/3-8-5-3-recurrence-rule.html) to determine if an event is yearly (e.g. birthday).
 
-## Audio Trouble Shooting (Pipewire)
+## Audio Output
 
-Audio output is routed through PipeWire. Debian 13 uses PipeWire by default on desktop environments. If PipeWire is running, it takes exclusive control of the hardware, blocking direct aplay commands unless routed through it. Ensure the PipeWire ALSA plugin is installed using the commands below.
+Audio playback uses ALSA's `default` output device (`aplay -D default`), which works out of the box on modern Linux desktop environments running PipeWire, PulseAudio, or pure ALSA without requiring extra audio bridge packages.
+
+Ensure the standard ALSA utilities package (`alsa-utils`, which provides `aplay`) is installed on your system:
 
 ```
-sudo apt update && sudo apt install pipewire-alsa
-```
-
-Try playing an audio file through the PipeWire/Pulse virtual device as shown below.
-```
-aplay -D pipewire test.wav
-```
-If this works then audio is setup correctly on your system.
-
-PipeWire is a modern Linux sound server that sits between your applications and your hardware drivers (ALSA). It acts as a smart traffic controller that:
-• Mixes audio from multiple apps simultaneously (e.g., a browser video + terminal commands).
-• Automatically switches outputs when you plug or unplug USB speakers or Bluetooth headphones.
-• Lets you control individual app volumes.
-
-If you want to confirm an app is actively using PipeWire, run the command below while speaking. (for example, espeak "Testing PipeWire audio routing" & wpctl status):
-```
-wpctl status
+sudo apt install alsa-utils
 ```
 
 ## Updating
