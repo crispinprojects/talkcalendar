@@ -123,16 +123,24 @@ QVector<int16_t> Synthesizer::vocoder(const QStringList &diphones, float tempoFa
     return output;
 }
 
+void Synthesizer::stopPlayback() {
+    if (m_audioProcess) {
+        if (m_audioProcess->state() != QProcess::NotRunning) {
+            m_audioProcess->kill();
+            m_audioProcess->waitForFinished();
+        }
+        m_audioProcess->deleteLater();
+        m_audioProcess = nullptr;
+    }
+}
+
 /**
  * @brief Writes the generated audio buffer to a WAV file and plays it back.
  * @param buffer Vector of signed 16‑bit PCM samples produced by the vocoder.
  */
 void Synthesizer::saveAndPlay(const QVector<int16_t> &buffer) {
-    // Stop any currently playing audio
-    if (m_audioProcess && m_audioProcess->state() == QProcess::Running) {
-        m_audioProcess->kill();
-        m_audioProcess->waitForFinished();
-    }
+    // Stop any currently playing audio and free the previous QProcess
+    stopPlayback();
 
     QString path = QCoreApplication::applicationDirPath() + "/diphone_out.wav";
     QFile file(path);
@@ -142,16 +150,9 @@ void Synthesizer::saveAndPlay(const QVector<int16_t> &buffer) {
         file.write(reinterpret_cast<const char*>(buffer.data()), buffer.size() * sizeof(int16_t));
         file.close();
 
-
         // Start new playback
         m_audioProcess = new QProcess(this);
-
-        //QProcess::start(program, arguments)
-        //Pass aplay as the program and each command-line argument separately.
-        //If Bluetooth audio is routed through PipeWire then {"-D", "pipewire", path} should also work
-
-        m_audioProcess->start("aplay", {"-D", "pipewire", path});
-
+        m_audioProcess->start("aplay", {"-q", "-D", "default", path});
     }
 }
 

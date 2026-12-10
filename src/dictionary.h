@@ -24,6 +24,7 @@
 #include <QMap>
 #include <QStringList>
 #include <QDate>
+#include <QRegularExpression>
 
 class Dictionary : public QObject
 {

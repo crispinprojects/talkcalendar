@@ -69,6 +69,19 @@ MainWindow::MainWindow(QWidget *parent)
     auto *homeShortcut = new QShortcut(QKeySequence(Qt::Key_Home), this);
     connect(homeShortcut, &QShortcut::activated, this, &MainWindow::goToToday);
 
+    //Shortcut for ESC key
+    // auto *escShortcut = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    // connect(escShortcut, &QShortcut::activated, m_engine, &Synthesizer::stopPlayback);
+
+    //Esc key shortcut: Use a Lambda in case m_engine is Null
+    auto *escShortcut = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(escShortcut, &QShortcut::activated, this, [this]() {
+        if (m_engine) {
+            m_engine->stopPlayback();
+        }
+    });
+
+
     // Shortcut for the 'T' key (time key)
     auto *timeShortcut = new QShortcut(QKeySequence(Qt::Key_T), this);
     connect(timeShortcut, &QShortcut::activated, this, &MainWindow::talkCurrentTime);
@@ -113,11 +126,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_eventColor = QColor(settings.value("colors/event", "#ffff00").toString()); // Default Yellow
     m_priorityColor = QColor(settings.value("colors/priority", "#9370db").toString()); // Default Purple
 
-
-
-    // Commonly recommended font families for Qt6 C++ applications
-    // include "Helvetica," "Arial," and "Times New Roman," as they are widely supported
-    // and provide good readability.
     // Using system fonts can ensure better compatibility across different platforms.
 
     QFont defaultFont = QApplication::font();
@@ -962,20 +970,6 @@ void MainWindow::on_actionAbout_triggered()
 }
 
 /**
- * @brief Checks if pipewire package is installed
- * @return true if installed, false otherwise
- */
-bool MainWindow::isPipewireInstalled()
-{
-    QProcess process;
-    process.start("dpkg", {"-l"});
-    process.waitForFinished();
-
-    QString output = process.readAllStandardOutput();
-    return output.contains("pipewire-alsa");
-}
-
-/**
  * @brief Slot invoked when the Information action is triggered.
  */
 void MainWindow::on_actionInformation_triggered() {
@@ -991,12 +985,6 @@ void MainWindow::on_actionInformation_triggered() {
     msg.append("<br>");
 
     msg.append(QString("Talk Calendar Font Size: %1<br>").arg(m_font_size));
-
-    msg.append("Pipewire: ");
-    msg.append(isPipewireInstalled()
-                   ? "Pipewire is installed"
-                   : "Pipewire is NOT installed");
-    msg.append("<br>");
 
     msg.append("<b>Shortcuts</b><br>");
     msg.append("Ctrl+N = New Event<br>");
@@ -1041,6 +1029,7 @@ void MainWindow:: closeEvent(QCloseEvent *event)
     settings.setValue("window_width", m_window_width);
     settings.setValue("window_height", m_window_height);
 
+    m_engine->stopPlayback();
 
     QMainWindow::closeEvent(event);
 }

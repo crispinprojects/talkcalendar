@@ -45,6 +45,7 @@ public:
 
     // File handling and playback
     void saveAndPlay(const QVector<int16_t> &buffer);
+    void stopPlayback();
 
 
 private:

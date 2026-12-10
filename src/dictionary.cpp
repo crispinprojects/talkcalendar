@@ -19,6 +19,7 @@
  */
 #include "dictionary.h"
 #include <qdatetime.h>
+#include <qregularexpression.h>
 
 Dictionary::Dictionary(QObject *parent)
     : QObject{parent}
@@ -90,8 +91,6 @@ void Dictionary::initializeLexicon() {
     m_data["twenty-ninth"] = {"pau_t", "t_w", "w_eh", "eh_n", "n_t", "t_iy", "iy_n", "n_ay", "ay_n", "n_th", "th_pau"};
     m_data["thirtieth"] = {"pau_th", "th_er", "er_er", "er_t", "t_iy", "iy_eh", "eh_eh", "eh_th", "th_pau"};
     m_data["thirty-first"] = {"pau_th", "th_er", "er_t", "t_iy","iy_f", "f_er", "er_s", "s_t", "t_pau"};
-
-
     // The Time Suffixes
     m_data["am"] = {"pau_ey", "ey_eh", "eh_m", "m_pau"};
     m_data["pm"] = {"pau_p", "p_iy", "iy_eh", "eh_m", "m_pau"};
@@ -231,7 +230,7 @@ void Dictionary::initializeLexicon() {
     m_data["chips"] = {"pau_ch", "ch_ih", "ih_ih", "ih_p", "p_s", "s_pau"};
     m_data["choir"] = {"pau_k", "k_w", "w_aa", "aa_iy", "iy_uh", "uh_r", "r_pau"};
     m_data["chore"] = {"pau_ch", "ch_ao", "ao_ao", "ao_r", "r_pau"};
-    m_data["christmas"] = {"pau_k", "k_r", "r_ih", "ih_ih", "ih_s", "s_m", "m_ah", "ah_s", "s_pau"};
+    m_data["christmas"] = {"pau_k", "k_r", "r_ih", "ih_s","s_m", "m_ah", "ah_s", "s_pau"};
     m_data["church"] = {"pau_ch", "ch_er", "er_er", "er_ch", "ch_pau"};
     m_data["cinema"] = {"s_ih", "ih_ih", "ih_n", "n_ah", "ah_m", "m_ah", "ah_pau"};
     m_data["circle"] = {"pau_s", "s_uh", "uh_r", "r_k", "k_ah", "ah_l", "l_pau"};
@@ -360,7 +359,6 @@ void Dictionary::initializeLexicon() {
     m_data["look"] = {"pau_l", "l_uh", "uh_k"};
     m_data["lunch"] = {"pau_l", "l_ah", "ah_ah", "ah_n", "n_ch", "ch_pau"};
 
-
     //M words
     //m_data["message"] = {"pau_m", "m_eh", "eh_s", "s_ah", "ah_jh", "jh_pau"};
     m_data["my"] = {"pau_m", "m_ay", "ay_ay", "ay_pau"};
@@ -403,7 +401,6 @@ void Dictionary::initializeLexicon() {
     m_data["now"] = {"pau_n", "n_aw", "aw_aw", "aw_pau"};
     m_data["nurse"] = {"pau_n", "n_uh", "uh_r", "r_s", "s_pau"};
     m_data["nursery"] = {"pau_n", "n_er", "er_er", "er_s", "s_er", "er_iy", "iy_pau"};
-
 
     // O words
     m_data["o"] = {"pau_ao", "ao_uh", "uh_ao", "ao_uh", "uh_pau"};
@@ -520,7 +517,9 @@ void Dictionary::initializeLexicon() {
     m_data["today"] = {"pau_t", "t_ah", "ah_d", "d_ey", "ey_ey", "ey_pau"};
     m_data["toll"] = {"pau_t", "t_ao", "ao_uh", "uh_l", "l_pau"};
     m_data["tomorrow"] = {"pau_t", "t_ah", "ah_m", "m_aa", "aa_r", "r_ao", "ao_uh", "uh_pau"};
-    m_data["train"] = {"pau_t", "t_r", "r_eh", "eh_iy", "iy_n", "n_pau"};
+    //m_data["train"] = {"pau_t", "t_r", "r_eh", "eh_iy", "iy_n", "n_pau"};
+    m_data["train"] = {"pau_t", "t_r", "r_ey", "ey_n", "n_pau"},
+
     m_data["transport"] = {"pau_t", "t_r", "r_ae", "ae_n", "n_s", "s_p", "p_ao", "ao_r", "r_t", "t_pau"};
     m_data["travel"] = {"pau_t", "t_r", "r_ae", "ae_ae", "ae_v", "v_ah", "ah_l", "l_pau"};
     m_data["travelodge"] = {"pau_t", "t_r", "r_ae", "ae_ae", "ae_v", "v_ah", "ah_l", "l_aa", "aa_aa", "aa_jh", "jh_pau"};
@@ -551,7 +550,6 @@ void Dictionary::initializeLexicon() {
     m_data["who"] = {"pau_hh", "hh_uw", "uw_pau"};
     m_data["what"] = {"pau_w", "w_ah", "ah_t", "t_pau"};
     m_data["was"] = {"pau_w", "w_ah", "ah_z", "z_pau"};
-
     m_data["walk"] = {"pau_w", "w_w", "w_ao", "ao_ao", "ao_k", "k_k", "k_pau"};
     m_data["warning"] = {"pau_w", "w_ao", "ao_r", "r_n", "n_ih", "ih_ng", "ng_pau"};
     m_data["washing"] = {"pau_w", "w_aa", "aa_sh", "sh_ih", "ih_ng", "ng_pau"};
@@ -582,7 +580,6 @@ void Dictionary::initializeLexicon() {
     //Z words
     m_data["zone"] = {"pau_z", "z_ao", "ao_uh", "uh_n", "n_pau"};
     m_data["zoo"] = {"pau_z", "z_uw", "uw_pau"};
-
 }
 
 /**
@@ -613,25 +610,41 @@ QStringList Dictionary::buildDiphoneList(const QStringList& phonemes)
     return result;
 }
 
+/**
+ * @brief Predict phoneme based on character and context
+ *
+ * predictA to predictZ are decision tree models derived from my
+ * CART-Based Grapheme-to-Phoneme (G2P) Rule Generator & Tester project
+ * https://github.com/crispinprojects/g2p-rule-generator
+ *
+ * This function uses the predict functions to determine the appropriate phoneme for a given character,
+ * taking into account its surrounding characters.
+ *
+ * @param p Previous character
+ * @param c Current character
+ * @param n Next character
+ * @param nn Character after next
+ * @param nnn Character two positions after next
+ * @return QString
+ */
 
 QString Dictionary::predictA(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
-    // Special cases where we know the pronunciation:
-    if (p == 'c' && n == 'k') return "ey";  // cake
-    if (p == 'b' && n == 'e') return "ey";  // bake
-    if (p == 'f' && n == 'a') return "eh";  // fate
-    // Magic E pattern - when 'a' is followed by a consonant and then 'e'
-    if ((n != '_' && nn == 'e' && nnn == '_')) {
-        return "ey";  // For words like cake, take
+
+    // Long A: a + consonant + final e, as in cake and name.
+    if (n != '_' && nn == 'e' && nnn == '_') {
+        return "ey";
     }
-    // Common AA patterns:
-    if (p == 'c' && n == 'r') return "aa";  // cart
-    if (n == 'r') return "aa";             // car, star
-    // Common AH patterns:
-    if (n == 'b' || n == 'd' || n == 'g') return "ah";  // about, again
-    // Default AE pattern:
+
+    // Common ar pattern: car, star.
+    if (n == 'r') {
+        return "aa";
+    }
+
+    // Short-A fallback: cat, bag, map.
+    // Removed the old n == 'b'/'d'/'g' -> "ah" rule:
+    // it made words such as bag sound like bug.
     return "ae";
 }
-
 
 QString Dictionary::predictB(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
     return "b";
@@ -649,46 +662,32 @@ QString Dictionary::predictD(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
     return "d";
 }
 
-
 QString Dictionary::predictE(QChar p, QChar c, QChar n, QChar nn, QChar nnn)
 {
+    Q_UNUSED(c);
+    Q_UNUSED(nn);
     Q_UNUSED(nnn);
-    if (n == '_') return "silent"; // essential
-    if (n == '\'') return "ah";
-    if (n == '(') return "ah";
-    if (n == 'a') return "iy";
-    if (n == 'd') return "ah";
-    if (n == 'e') return "iy";
-    if (n == 'i') return "er";
-    if (n == 'o') return "iy";
-    if (n == 'r') return "er";
-    if (n == 'u') return "ah";
-    if (n == 'w') return "ah";
-    if (n == 'y') return "iy";
-    if (p == 'c') return "ah";
-    if (p == 'e') return "iy";
-    if (p == 'g') return "er";
-    if (p == 'i') return "iy";
-    if (p == 'k') return "ah";
-    if (p == 'l') return "ah";
-    if (p == 'n') return "ah";
-    if (p == 'o') return "er";
-    if (p == 't') return "ah";
-    if (p == 'v') return "er";
-    if (p == 'y') return "er";
-    if (p == 'z') return "ah";
-    if (nn == '\'') return "er";
-    if (nn == '(') return "er";
-    if (nn == '1') return "ah";
-    if (nn == 'm') return "er";
-    if (nn == 'n') return "iy";
-    if (nn == 's') return "ah";
-    if (nn == 'u') return "ah";
-    if (nn == 'v') return "er";
-    if (nn == 'w') return "er";
-    if (nn == 'y') return "iy";
+
+    // Final e is commonly silent: make, these.
+    if (n == '_') {
+        return "silent";
+    }
+
+    // In yes and yellow, the e after initial y is usually short e.
+    if (p == 'y') {
+        return "eh";
+    }
+
+    // Common r-controlled e: her, term.
+    if (n == 'r') {
+        return "er";
+    }
+
+    // Short-E fallback: bed, ten, yes, yellow.
+    (void)p;
     return "eh";
 }
+
 
 QString Dictionary::predictF(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
     return "f";
@@ -769,8 +768,6 @@ QString Dictionary::predictQ(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
     return "k"; // We return 'k', and let the 'u' handle the 'w'
 }
 
-
-
 QString Dictionary::predictR(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
     return "r";
 }
@@ -785,12 +782,12 @@ QString Dictionary::predictS(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
 }
 
 QString Dictionary::predictT(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
-    if (n == 'c') return "ch";
+
+    // This retains your existing treatment of "th".
+    // It does not distinguish the sounds in thin and this.
     if (n == 'h') return "th";
-    if (nn == 'h') return "ch";
     return "t";
 }
-
 
 QString Dictionary::predictU(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
     if (p == 'q') return "w";                            // Qu -> w
@@ -810,9 +807,30 @@ QString Dictionary::predictX(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
 }
 
 QString Dictionary::predictY(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
-    if (n == '_') return "iy"; // 'y' at the end of a word (happy) -> iy
-    if (p == '_') return "y";  // 'y' at the start (yellow) -> y
-    return "ay";               // 'y' in the middle (fly/cycle) -> ay
+
+    Q_UNUSED(c);
+
+    if (p == '_') {
+        return "y";
+    }
+
+    // The y in the common -ycle spelling is /ay/: cycle.
+    if (n == 'c' && nn == 'l' && nnn == 'e') {
+        return "ay";
+    }
+
+    if (n == '_') {
+        // Common final -ay: day, play.
+        if (p == 'a') {
+            return "ey";
+        }
+
+        // Common final -y after a consonant: happy, city, my.
+        return "iy";
+    }
+
+    // Medial y is variable; retain the existing fallback for this test.
+    return "ay";             // 'y' in the middle (fly/cycle) -> ay
 }
 
 
@@ -827,117 +845,150 @@ QString Dictionary::predictZ(QChar p, QChar c, QChar n, QChar nn, QChar nnn) {
  * @return A QStringList containing the generated diphone sequence.
  * @details manual diphone sequence lookup, followed by trained decision tree model.
  */
+/**
+ * @brief Grapheme-to-Phoneme (G2P) model.
+ * @param word The input string to be synthesized.
+ * @return A QStringList containing the generated diphone sequence.
+ * @details Manual diphone sequence lookup, followed by trained decision tree model.
+ */
 QStringList Dictionary::transcribeWordDecisionTree(const QString& word)
 {
     // 1. CLEANING & PRE-PROCESSING
     QString cleaned = word.toLower().trimmed();
-    if (cleaned.isEmpty()) return QStringList();
+    if (cleaned.isEmpty()) {
+        return QStringList();
+    }
 
     // Handle abbreviations
-    if (cleaned == "mr") cleaned = "mister";
-    else if (cleaned == "mrs") cleaned = "missus";
-
-    // 2. THE GOLDEN EXCEPTIONS (The Hand-Crafted "Perfect" sounds)
-    // Check your manual overrides first.
-
-    if (m_data.contains(cleaned)) {
-        return m_data[cleaned];
-        //return buildDiphoneList(m_data[cleaned]);
+    if (cleaned == "mr") {
+        cleaned = "mister";
+    } else if (cleaned == "mrs") {
+        cleaned = "missus";
     }
 
-    // 3. THE GENERATIVE MODEL (The Trained Decision Tree)
+    // 2. THE GOLDEN EXCEPTIONS (Return a manually specified pronunciation if available)
+    if (m_data.contains(cleaned)) {
+        return m_data.value(cleaned);
+    }
 
-    QString w = "_" + cleaned + "___";
+    // 3. THE GENERATIVE MODEL (Padding supplies boundary context for prediction methods)
+    const QString w = "_" + cleaned + "___";
     QStringList phonemes;
 
-    for (int i = 1; i < w.length() - 3; ++i) {
-        QChar p   = w[i-1];
-        QChar c   = w[i];
-        QChar n   = w[i+1];
-        QChar nn  = w[i+2];
-        QChar nnn = w[i+3];
-        QString p_out = "";
+    // Apply one of the existing single-letter prediction methods
+    const auto predictLetter = [this, &w](int i) -> QString {
+        const QChar p   = w[i - 1];
+        const QChar c   = w[i];
+        const QChar n   = w[i + 1];
+        const QChar nn  = w[i + 2];
+        const QChar nnn = w[i + 3];
 
-        switch(c.toLatin1()) {
-        case 'a': p_out = predictA(p, c, n, nn,nnn); break;
-        case 'b': p_out = predictB(p, c, n, nn,nnn); break;
-        case 'c': p_out = predictC(p, c, n, nn,nnn); break;
-        case 'd': p_out = predictD(p, c, n, nn,nnn); break;
-        case 'e': p_out = predictE(p, c, n, nn,nnn); break;
-        case 'f': p_out = predictF(p, c, n, nn,nnn); break;
-        case 'g': p_out = predictG(p, c, n, nn,nnn); break;
-        case 'h': p_out = predictH(p, c, n, nn,nnn); break;
-        case 'i': p_out = predictI(p, c, n, nn,nnn); break;
-        case 'j': p_out = predictJ(p, c, n, nn,nnn); break;
-        case 'k': p_out = predictK(p, c, n, nn,nnn); break;
-        case 'l': p_out = predictL(p, c, n, nn,nnn); break;
-        case 'm': p_out = predictM(p, c, n, nn,nnn); break;
-        case 'n': p_out = predictN(p, c, n, nn,nnn); break;
-        case 'o': p_out = predictO(p, c, n, nn,nnn); break;
-        case 'p': p_out = predictP(p, c, n, nn,nnn); break;
-        case 'q': p_out = predictQ(p, c, n, nn,nnn); break;
-        case 'r': p_out = predictR(p, c, n, nn,nnn); break;
-        case 's': p_out = predictS(p, c, n, nn,nnn); break;
-        case 't': p_out = predictT(p, c, n, nn,nnn); break;
-        case 'u': p_out = predictU(p, c, n, nn,nnn); break;
-        case 'v': p_out = predictV(p, c, n, nn,nnn); break;
-        case 'w': p_out = predictW(p, c, n, nn,nnn); break;
-        case 'x': p_out = predictX(p, c, n, nn,nnn); break;
-        case 'y': p_out = predictY(p, c, n, nn,nnn); break;
-        case 'z': p_out = predictZ(p, c, n, nn,nnn); break;
+        switch (c.toLatin1()) {
+        case 'a': return predictA(p, c, n, nn, nnn);
+        case 'b': return predictB(p, c, n, nn, nnn);
+        case 'c': return predictC(p, c, n, nn, nnn);
+        case 'd': return predictD(p, c, n, nn, nnn);
+        case 'e': return predictE(p, c, n, nn, nnn);
+        case 'f': return predictF(p, c, n, nn, nnn);
+        case 'g': return predictG(p, c, n, nn, nnn);
+        case 'h': return predictH(p, c, n, nn, nnn);
+        case 'i': return predictI(p, c, n, nn, nnn);
+        case 'j': return predictJ(p, c, n, nn, nnn);
+        case 'k': return predictK(p, c, n, nn, nnn);
+        case 'l': return predictL(p, c, n, nn, nnn);
+        case 'm': return predictM(p, c, n, nn, nnn);
+        case 'n': return predictN(p, c, n, nn, nnn);
+        case 'o': return predictO(p, c, n, nn, nnn);
+        case 'p': return predictP(p, c, n, nn, nnn);
+        case 'q': return predictQ(p, c, n, nn, nnn);
+        case 'r': return predictR(p, c, n, nn, nnn);
+        case 's': return predictS(p, c, n, nn, nnn);
+        case 't': return predictT(p, c, n, nn, nnn);
+        case 'u': return predictU(p, c, n, nn, nnn);
+        case 'v': return predictV(p, c, n, nn, nnn);
+        case 'w': return predictW(p, c, n, nn, nnn);
+        case 'x': return predictX(p, c, n, nn, nnn);
+        case 'y': return predictY(p, c, n, nn, nnn);
+        case 'z': return predictZ(p, c, n, nn, nnn);
         default:
-            if (m_consonantMap.contains(c)) p_out = m_consonantMap[c];
-            break;
+            return m_consonantMap.value(c, QString());
+        }
+    };
+
+    // Scan the spelling and emit output as each letter or grapheme is consumed
+    for (int i = 0; i < cleaned.length();) {
+        QString output;
+        int lettersConsumed = 1;
+
+        if (i + 2 < cleaned.length() && cleaned.mid(i, 3) == "igh") {
+            // Trial rule: night, light
+            output = "ay";
+            lettersConsumed = 3;
+        } else if (i + 1 < cleaned.length()) {
+            const QString pair = cleaned.mid(i, 2);
+
+            if (pair == "ee") {
+                output = "iy";
+                lettersConsumed = 2;
+            } else if (pair == "ea") {
+                lettersConsumed = 2;
+                // Trial exception: bread, head, dead
+                if (i + 2 < cleaned.length() &&
+                    (cleaned[i + 2] == 'd' || cleaned[i + 2] == 't')) {
+                    output = "eh";
+                } else {
+                    output = "iy";
+                }
+            } else if (pair == "oa") {
+                lettersConsumed = 2;
+                // In oar/boar, use the vowel in "oar", not the usual "oa" rule
+                if (i + 2 < cleaned.length() && cleaned[i + 2] == 'r') {
+                    output = "ao";
+                } else {
+                    output = "ow";
+                }
+            } else if (pair == "ai") {
+                output = "ey";
+                lettersConsumed = 2;
+            } else if (pair == "oo") {
+                // Retained from existing code; book is an exception
+                output = "uw";
+                lettersConsumed = 2;
+            } else if (pair == "th") {
+                output = "th";
+                lettersConsumed = 2;
+            } else if (pair == "sh") {
+                output = "sh";
+                lettersConsumed = 2;
+            } else if (pair == "ch") {
+                output = "ch";
+                lettersConsumed = 2;
+            } else if (pair == "oi" || pair == "oy") {
+                // Trial rule: coin, boy
+                output = "oy";
+                lettersConsumed = 2;
+            }
         }
 
-        if (!p_out.isEmpty() && p_out != "silent") {
-            phonemes << p_out;
+        if (lettersConsumed == 1) {
+            // Final -y in a word with no other vowel (fly, cry, try, sky, shy) -> "ay"
+            if (cleaned[i] == 'y' && i == cleaned.length() - 1 &&
+                !cleaned.left(i).contains(QRegularExpression("[aeiou]"))) {
+                output = "ay";
+            } else {
+                output = predictLetter(i + 1);
+            }
         }
+
+        if (!output.isEmpty() && output != "silent") {
+            phonemes.append(output);
+        }
+
+        i += lettersConsumed;
     }
-    // ---  VOWEL TEAM ---
-    // scan the original word to find letter pairs and force the correct phoneme
-    QStringList finalPhonemes;
-    for (int i = 0; i < cleaned.length(); ++i) {
-        QString pair = cleaned.mid(i, 2);
 
-        if (pair == "ee" || pair == "ea") {
-            finalPhonemes << "iy"; // Queen, Eat
-            i++; // Skip the next letter
-        } else if (pair == "oa") {
-            finalPhonemes << "ow"; // Boat, Joan
-            i++;
-        } else if (pair == "ai") {
-            finalPhonemes << "ey"; // Rain
-            i++;
-        } else if (pair == "oo") {
-            finalPhonemes << "uw"; // Moon
-            i++;
-        } else if (pair == "th") {
-            finalPhonemes << "th"; // Thin
-            i++;
-        } else if (pair == "sh") {
-            finalPhonemes << "sh"; // Ship
-            i++;
-        } else {
-            // If no pair, use the phoneme predicted by the tree
-            // Note: This logic assumes 'phonemes' list matches 'cleaned' string length
-            if (i < phonemes.size()) finalPhonemes << phonemes[i];
-        }
-    }
-    phonemes = finalPhonemes;
-
-    // 4. CLEAN-UP (Deduplication)
-    for (int i = 0; i < phonemes.size() - 1; ++i) {
-        if (phonemes[i] == phonemes[i+1]) {
-            phonemes.removeAt(i);
-            i--;
-        }
-    }
-
-    //return buildDiphoneList(phonemes);
-    QStringList result = buildDiphoneList(phonemes);
-    //qDebug() << "Word:" << word << "Phonemes:" << phonemes;
-    return result;
+    // Do not deduplicate adjacent outputs here: repeated phonemes can be real
+    return buildDiphoneList(phonemes);
 }
 
 /**

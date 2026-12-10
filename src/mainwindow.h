@@ -43,7 +43,7 @@
 #include "calendarevent.h"
 #include "synthesizer.h"
 
-#define PROJECT_VERSION "0.9.3"
+#define PROJECT_VERSION "0.9.4"
 
 
 struct ParsedDate {
@@ -133,9 +133,7 @@ private:
     int m_font_size;
     bool m_week_numbers;
     QColor m_eventColor;
-    QColor m_priorityColor;
-
-    bool isPipewireInstalled();
+    QColor m_priorityColor;   
 
 
 };
