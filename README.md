@@ -1,8 +1,10 @@
 # Talk Calendar
 
-Talk Calendar is a personal desktop calendar for Linux which has some speech capability for reading out dates, event summary words and event times.
+Talk Calendar is a personal desktop speaking calendar built using C++ and Qt 6.
 
-Talk Calendar has transitioned to using C++ and Qt 6.
+I have now developed a speaking calendar called [Speak Calendar](https://github.com/crispinprojects/speakcalendar) built with C++ and GTK4 (gtkmm4 to be precise) which has more functionality including switchable Month and Week calendar views, event pills, event search by title or location with one-click jump to date, automatic system dark theme support alongside a customisable event accent colour and a built-in diphone speech synthesizer with PSOLA prosody and G2P rules. This has been tested using both GNOME and KDE desktops and is now my main speaking calendar project and will updated when required.
+
+I will likely archive this repository in the future especially if the Qt Group discontinue the development of the [Qt Free Edition](https://kde.org/community/whatiskde/kdefreeqtfoundation/) or put it behind an account login wall.
 
 A screenshot of Talk Calendar is shown below. 
 
